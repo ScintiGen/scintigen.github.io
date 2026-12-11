@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScintiGen — synthetic scintigraphy</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◐</span> ScintiGen</div>
+  <div class="sub">Text-conditioned synthesis of planar nuclear medicine scans</div>
+  <div id="status" class="status">connecting…</div>
+</header>
+
+<div id="offline" class="banner" hidden>
+  The generator is offline right now: it runs on a research GPU that is not always on.
+  Please try again later.
+</div>
+
+<dialog id="gate">
+  <form id="gateForm" method="dialog">
+    <h2>Access code</h2>
+    <p>ScintiGen is in a closed preview. Enter the access code you were given.</p>
+    <input id="codeInput" autocomplete="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx" required>
+    <p id="gateError" class="gate-error" hidden></p>
+    <button type="submit" class="primary">Continue</button>
+  </form>
+</dialog>
+
+<main>
+  <form id="form" class="panel">
+    <section>
+      <h2>Report</h2>
+      <div class="row">
+        <label>Examination
+          <select id="exam"></select>
+        </label>
+        <label>View
+          <select id="view"></select>
+        </label>
+      </div>
+      <label>Example findings
+        <select id="preset"></select>
+      </label>
+      <label>Procedure <input id="procedure"></label>
+      <label>Finding <textarea id="finding" rows="2"></textarea></label>
+      <label>Interpretation <textarea id="interpretation" rows="2"></textarea></label>
+      <details>
+        <summary>Prompt sent to the model</summary>
+        <textarea id="prompt" rows="6" spellcheck="false"></textarea>
+        <p class="hint">Edit freely; editing the fields above rebuilds it.</p>
+      </details>
+    </section>
+
+    <section>
+      <h2>Model</h2>
+      <div class="seg" id="model">
+        <button type="button" data-v="full" class="on">Full fine-tune</button>
+        <button type="button" data-v="lora">LoRA</button>
+      </div>
+      <div class="seg" id="mode">
+        <button type="button" data-v="noise" class="on" title="Paper's text-to-image arm: img2img from a centred noise patch">Text → image</button>
+        <button type="button" data-v="text2img" title="Plain SDXL text-to-image from pure latent noise">Pure noise</button>
+        <button type="button" data-v="img2img">Image → image</button>
+      </div>
+      <div id="i2i" hidden>
+        <label>Source scan <input type="file" id="image" accept="image/*"></label>
+      </div>
+      <div id="strengthBox">
+        <label>Strength <output id="strengthOut">1.00</output>
+          <input type="range" id="strength" min="0.1" max="1" step="0.05" value="1">
+        </label>
+      </div>
+      <div class="row">
+        <label>Steps <input type="number" id="steps" min="1" max="100" value="30"></label>
+        <label>Guidance <input type="number" id="guidance" min="0" max="20" step="0.5" value="5"></label>
+      </div>
+      <div class="row">
+        <label>Seed <span class="seedrow"><input type="number" id="seed" value="0"><button type="button" id="dice" title="Random seed">⚄</button></span></label>
+        <label>Images <input type="number" id="count" min="1" max="4" value="1"></label>
+      </div>
+    </section>
+
+    <button type="submit" id="go" class="primary">Generate</button>
+  </form>
+
+  <section class="results">
+    <div id="empty" class="empty">
+      <p>Choose an examination, describe the findings, and press <b>Generate</b>.</p>
+      <p class="hint">The first request loads the model onto the GPU (about 10 s).</p>
+    </div>
+    <div id="gallery"></div>
+  </section>
+</main>
+
+<footer>Research use only. Images are synthetic and must not be used for diagnosis.
+  <button type="button" id="logout" class="linkbtn" hidden>Forget access code</button></footer>
+<script src="app.js"></script>
+</body>
+</html>
